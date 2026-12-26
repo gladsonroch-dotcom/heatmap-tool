@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gold (XAUUSD) Heatmap Tool</title>
+<link rel="stylesheet" href="./style.css">
+
+<script defer src="./script.js"></script>
+</head>
+<body>
+<header><nav>
+<div class="brand"><svg width="36" height="32" viewBox="0 0 36 32" fill="currentColor"><path d="M12 3h12l3 11H9zM4 17h11l3 11H1zM21 17h11l3 11H18.8z"/></svg>Gold<span>Scope</span></div>
+<a id="marketNav" class="active" href="#market">Gold chart</a><a id="liqNav" href="#liquidity">Liquidity demo</a><a id="statNav" href="#statistics">Statistics</a>
+<a class="download" href="./data/xauusd.csv" download><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>Hourly CSV</a>
+<button id="theme" aria-label="Toggle dark mode" title="Toggle dark mode"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2"/></svg></button>
+</nav></header>
+<main id="dashboard">
+<div id="market">
+<div class="hero"><div><h1>Gold <span> / </span> US Dollar</h1>
+<div class="meta"><b>OANDA · XAUUSD</b> TradingView prices may be delayed</div></div>
+<a class="external" href="https://www.tradingview.com/chart/?symbol=OANDA%3AXAUUSD" target="_blank" rel="noopener">Open in TradingView ↗</a></div>
+<section class="terminal">
+<div class="tools"><h2>Price chart</h2><div id="intervals"><button data-i="5">5m</button><button data-i="15" class="chosen">15m</button><button data-i="60">1H</button><button data-i="240">4H</button><button data-i="D">1D</button></div>
+<select aria-label="Chart time zone" id="zone"><option value="Asia/Kolkata">India · IST</option><option value="Etc/UTC">UTC</option></select><button id="refresh">Reload</button></div>
+<div id="widget"></div>
+<div id="tvStatus" role="status"></div>
+</section>
+<div class="tips">
+<p><strong>Read a candle</strong>At 15m, each candle covers 15 minutes. Its body shows open and close. The thin lines show the high and low.</p>
+<p><strong>Explore liquidity</strong>The <a href="#liquidity">liquidity demo</a> uses simulated orders. Its bands and bubbles are independent of this price chart.</p>
+<p><strong>Study your history</strong>Open <a href="#statistics">statistics</a> to import hourly candles or explore sample data. The chart above does not supply those numbers.</p>
+</div></div>
+<div id="flow" hidden>
+<div class="summary">
+<div><h1>XAUUSD <small>Gold / US Dollar</small></h1><div class="last"><strong id="tick"></strong> <span id="change"></span></div></div>
+<div>High<strong id="hi"></strong></div><div>Low<strong id="lo"></strong></div>
+<div>Buy volume<strong class="buy" id="bid"></strong></div><div>Sell volume<strong class="sell" id="ask"></strong></div>
+<b>Demo only</b>
+</div>
+<p class="demoNote">Simulated prices and orders. Press Replay to watch the example. Bright bands show larger resting orders.</p><section class="terminal">
+<div class="tools">
+<h2><svg viewBox="0 0 24 24"><path d="M2 5h13M9 10h13M2 15h8M6 20h14"/></svg>Liquidity heatmap</h2>
+<div id="ranges"><button>15m</button><button class="chosen">30m</button><button>60m</button></div>
+<label>Intensity <input id="intensity" type="range" min="45" max="160" value="100"></label>
+<label><input type="checkbox" id="trades" checked> Trades</label>
+<button id="play">▶ &nbsp;Replay</button>
+</div>
+<div id="display"><canvas id="book" aria-label="Simulated gold liquidity by UTC time and price with trade bubbles and volume"></canvas><div id="tip" hidden></div></div>
+<div class="legend"><span>Low <i></i> High liquidity</span><span><em></em> Buy trades</span><span><em></em> Sell trades</span><span class="hint">Hover or tap to inspect</span></div>
+</section>
+<details><summary>How to read this chart</summary>
+<p>Each horizontal stripe shows simulated resting order size at one price over time. Brighter yellow and orange mean more orders. The white line tracks price. Larger circles show larger trades. Green indicates buyer-initiated trades and red indicates seller-initiated trades. Bars below show volume per 10 seconds. On wide screens the right-hand bars show the latest depth.</p>
+<p>All prices and sizes here are a generated example in arbitrary volume units. The replay covers 13:00–14:00 UTC. Replacing the hourly CSVs only updates Statistics. Real liquidity requires time-stamped order book snapshots and trades from a specific venue.</p></details>
+</div>
+<div id="stats" hidden>
+<div class="hero"><div>
+<h1>Gold <span>(XAUUSD)</span> Heatmap Tool</h1>
+<div class="meta"><b id="source">Sample data</b> <span id="coverage">Loading candles…</span></div>
+</div>
+<div id="quote"><svg id="spark" viewBox="0 0 152 48" aria-hidden="true"></svg><div>Last close · USD<strong id="price">—</strong></div></div></div>
+<div class="importer"><button id="upload" disabled>Import hourly CSV</button><input id="local" type="file" accept=".csv" hidden><button id="restore" hidden>Restore original data</button><a id="template" download="template.csv">Example CSV ↓</a><span id="importMsg" role="status">Use hourly UTC candles. Imports last until you reload.</span></div>
+<form id="filters">
+<label>Metric<select id="metric"><option>Chart defaults</option><option>Volatility</option><option>Average return</option><option>Win rate</option></select></label>
+<label>Timeframe<select id="frame"><option value="1">1H</option><option value="4">4H</option><option value="24">Daily</option></select></label>
+<label>From<input type="date" id="from"></label><label>To<input type="date" id="to"></label>
+<button type="reset"><svg viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 1 7M4 4v6h6"/></svg>Reset</button>
+</form>
+<div role="status" id="notice"></div>
+<section id="csvPanel" hidden><h2 id="csvLabel"></h2><div id="candles"></div></section><div class="grid">
+<section id="hours"></section><div class="stack"><section id="months"></section><section id="corr"></section></div>
+</div>
+<section id="guide"><h2>How to read this</h2>
+<div class="tips">
+<p><strong>01 &nbsp; Trading hours</strong>Find a weekday and UTC start time. Volatility is the average high minus low in dollars. A higher range means more movement in either direction.</p>
+<p><strong>02 &nbsp; Seasonality</strong>Each cell averages candles in that month and year. Return measures the percentage change from open to close. Win rate counts the share closing above open.</p>
+<p><strong>03 &nbsp; Correlation</strong>+1 means moving together, −1 means moving in opposite directions. Near zero means little linear relationship. US10Y tracks changes in yield.</p>
+</div>Hover or tap for values and observation counts. A dash means insufficient data. Green means higher, red means lower. Each chart has its own scale.</section>
+</div><footer>Educational only, not financial advice.</footer>
+</main></body></html>
